@@ -11,13 +11,13 @@ Agent simulateur d'entretien et optimiseur de CV.
 ## Installation
 ```
 pip install -r requirements.txt
-copy .env.example .env   # puis renseigne GOOGLE_API_KEY
 ```
 
 ## Lancement
 ```
 .venv\Scripts\Activate.ps1
 streamlit run app.py
+http://localhost:8501
 ```
 
 ## Structure

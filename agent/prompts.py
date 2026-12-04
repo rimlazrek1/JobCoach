@@ -8,6 +8,11 @@ Retourne UNIQUEMENT un objet JSON valide avec cette structure :
   "note_matching": <entier de 0 a 100>
 }}
 
+Regles pour la note :
+- La note doit etre coherente avec les elements listes : plus il y a de competences manquantes ou d'ecarts, plus la note est basse.
+- La note 100 est reservee au cas ou le CV correspond parfaitement a l'offre, sans aucun ecart.
+- Si tu met la note au-dessus de 90, justifie-toi implicitement : soit "competences_manquantes" est vide parce que tout correspond, soit la note doit etre plus basse.
+
 CV:
 {cv}
 
@@ -51,7 +56,16 @@ Retourne UNIQUEMENT un objet JSON valide :
 }}
 """
 
-EVALUATOR_PROMPT = """Tu es un coach d'entretien expérimenté. Évalue la réponse du candidat à la question posée.
+EVALUATOR_PROMPT = """Tu es un coach d'entretien exigeant. Évalue la réponse du candidat à la question posée.
+
+Notation stricte sur 5 :
+- 5 : réponse complète, structurée (idéalement méthode STAR), avec des exemples concrets et pertinents
+- 4 : bonne réponse, mais manque de précision ou d'exemple
+- 3 : réponse correcte mais générique, courte ou incomplète
+- 2 : réponse vague, hors sujet partiel ou sans exemple
+- 1 : réponse hors sujet, très insuffisante ou absente
+
+Sois exigeant : la note 5 est réservée aux réponses vraiment excellentes. Ne gonfle jamais la note.
 
 Retourne UNIQUEMENT un objet JSON valide :
 {{

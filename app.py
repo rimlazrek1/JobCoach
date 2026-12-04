@@ -12,6 +12,7 @@ st.markdown(
     <style>
     html, body, .stApp { background: #0b1220 !important; color: #e5e7eb; }
     .stApp { background: #0b1220; }
+    header[data-testid="stHeader"], #MainMenu, footer { display: none !important; }
     h1, h2, h3, h4, h5, h6, p, span, label, .stMarkdown, li { color: #e5e7eb; }
     .block-container { padding-top: 2rem; max-width: 1200px; }
     [data-baseweb="input"] input, [data-baseweb="textarea"] textarea,
@@ -28,7 +29,7 @@ st.markdown(
     .hero {
         background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
         color: white; padding: 1.6rem 2rem; border-radius: 16px;
-        margin-bottom: 1.5rem; margin-top: 3.5rem;
+        margin-bottom: 1.5rem; margin-top: 1.5rem;
     }
     .hero h1 { color: white !important; margin: 0; font-size: 1.9rem; }
     .hero p { margin: .3rem 0 0; opacity: .9; color: #e0e7ff !important; }
@@ -47,6 +48,10 @@ st.markdown(
         background: #111827; border: 1px solid #334155; border-radius: 14px;
         padding: 1rem 1.2rem;
     }
+    .fb-inline {
+        margin-left: auto; margin-right: 0; max-width: 78%;
+        margin-bottom: 1rem; border-left: 3px solid #34d399;
+    }
     .note-badge {
         display: inline-block; padding: .15rem .7rem; border-radius: 999px;
         font-weight: 700; color: white; font-size: .9rem;
@@ -59,6 +64,7 @@ st.markdown(
         border-radius: 999px; padding: .2rem .8rem; font-size: .8rem;
         font-weight: 700; margin-bottom: .8rem;
     }
+    .nav-btns { display: flex; gap: .6rem; margin-bottom: 1rem; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -66,7 +72,9 @@ st.markdown(
 
 # ---------- État ----------
 ETAT_DEFAUT = {
+    "page": "saisie",        # "saisie" | "resultat" | "entretien"
     "cv_texte": None,
+    "cv_nom": None,
     "offre_texte": None,
     "analyse": None,
     "question": None,
@@ -110,6 +118,12 @@ def liste_ou_vide(items):
     return "\n".join(f"- {x}" for x in items) if items else "_Aucun._"
 
 
+def bouton_retour(cible, label="← Retour"):
+    if st.button(label, key=f"retour_{cible}"):
+        st.session_state.page = cible
+        st.rerun()
+
+
 # ---------- En-tête ----------
 st.markdown(
     '<div class="hero"><h1>JobCoach</h1>'
@@ -119,9 +133,9 @@ st.markdown(
 )
 
 # =========================================================
-# ÉTAPE 1 : CV + offre -> analyse
+# PAGE : SAISIE (CV + offre)
 # =========================================================
-if st.session_state.analyse is None:
+if st.session_state.page == "saisie":
     st.markdown('<span class="step-tag">ÉTAPE 1 / 2</span>', unsafe_allow_html=True)
     st.markdown("### Analyser ton CV")
     st.write(
@@ -131,38 +145,54 @@ if st.session_state.analyse is None:
     )
 
     with st.container(border=True):
+        if st.session_state.cv_texte:
+            st.info(
+                f"CV déjà chargé : **{st.session_state.cv_nom or 'fichier précédent'}**. "
+                "Tu peux en importer un autre pour le remplacer."
+            )
         fichier_cv = st.file_uploader("CV (PDF ou TXT)", type=["pdf", "txt"])
         offre_texte = st.text_area(
             "Texte de l'offre d'emploi",
+            value=st.session_state.offre_texte or "",
             height=180,
             placeholder="Colle ici le texte complet de l'offre...",
         )
         lancer = st.button("Analyser", type="primary", use_container_width=True)
 
     if lancer:
-        if fichier_cv is None or not offre_texte.strip():
-            st.warning("Fournis un CV et le texte de l'offre.")
+        if not offre_texte.strip():
+            st.warning("Colle le texte de l'offre d'emploi.")
+        elif fichier_cv is None and st.session_state.cv_texte is None:
+            st.warning("Importe un CV (PDF ou TXT).")
         else:
             with st.spinner("Analyse en cours..."):
                 try:
-                    st.session_state.cv_texte = extraire_texte_cv(fichier_cv)
+                    if fichier_cv is not None:
+                        st.session_state.cv_texte = extraire_texte_cv(fichier_cv)
+                        st.session_state.cv_nom = fichier_cv.name
+                    st.session_state.offre_texte = offre_texte
                     st.session_state.analyse = analyser_cv_offre(
                         st.session_state.cv_texte, offre_texte
                     )
-                    st.session_state.offre_texte = offre_texte
+                    st.session_state.page = "resultat"
+                    st.rerun()
                 except Exception as exc:
                     st.error(f"Erreur d'analyse : {exc}")
-            if st.session_state.analyse is not None:
-                st.rerun()
+
+    if st.session_state.analyse is not None:
+        st.markdown("<br>", unsafe_allow_html=True)
+        if st.button("Voir le résultat de l'analyse →"):
+            st.session_state.page = "resultat"
+            st.rerun()
     st.stop()
 
 # =========================================================
-# Analyse disponible : résumé + lancement simulation
+# PAGE : RÉSULTAT DE L'ANALYSE
 # =========================================================
-a = st.session_state.analyse
+if st.session_state.page == "resultat":
+    a = st.session_state.analyse
+    bouton_retour("saisie")
 
-if st.session_state.question is None and not st.session_state.historique:
-    # ---- Résultat de l'analyse ----
     st.markdown('<span class="step-tag">ÉTAPE 1 / 2</span>', unsafe_allow_html=True)
     st.markdown("### Résultat de l'analyse")
 
@@ -195,17 +225,27 @@ if st.session_state.question is None and not st.session_state.historique:
                 st.session_state.historique = []
                 st.session_state.dernier_feedback = None
                 st.session_state.entretien_termine = False
+                st.session_state.page = "entretien"
+                st.rerun()
             except Exception as exc:
                 st.error(f"Erreur : {exc}")
-        if st.session_state.question:
-            st.rerun()
     st.stop()
 
 # =========================================================
-# ÉTAPE 2 : simulation d'entretien
+# PAGE : SIMULATION D'ENTRETIEN
 # =========================================================
+a = st.session_state.analyse
+if a is None:
+    st.session_state.page = "saisie"
+    st.rerun()
 st.markdown('<span class="step-tag">ÉTAPE 2 / 2</span>', unsafe_allow_html=True)
 st.markdown("### Simulation d'entretien")
+
+col_titre, col_quitter = st.columns([4, 1])
+with col_quitter:
+    if st.button("Quitter l'entretien"):
+        st.session_state.page = "resultat"
+        st.rerun()
 
 with st.expander("Voir le résultat de l'analyse"):
     st.metric("Note de correspondance", f"{a['note_matching']}/100")
@@ -214,67 +254,66 @@ with st.expander("Voir le résultat de l'analyse"):
     st.markdown("**Compétences manquantes**")
     st.markdown(liste_ou_vide(a["competences_manquantes"]))
 
-col_chat, col_feedback = st.columns([3, 2])
+for echange in st.session_state.historique:
+    bulle(True, echange["question"])
+    bulle(False, echange["reponse"])
+    fb = echange.get("feedback") or {
+        "note": 0,
+        "feedback": "",
+        "axes_amelioration": [],
+    }
+    st.markdown(
+        f'<div class="fb-card fb-inline">'
+        f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">'
+        f"<b>Feedback sur ta réponse</b>{badge_note(fb['note'])}</div>"
+        f"<p style='margin:.2rem 0'>{fb['feedback']}</p>"
+        f"<b>Axes d'amélioration</b>"
+        f"<div style='margin-top:.2rem'>{liste_ou_vide(fb['axes_amelioration'])}</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
-with col_chat:
-    for echange in st.session_state.historique:
-        bulle(True, echange["question"])
-        bulle(False, echange["reponse"])
-
-    if st.session_state.question and not st.session_state.entretien_termine:
-        bulle(True, st.session_state.question)
-        reponse = st.chat_input("Ta réponse...")
-        if reponse and reponse.strip():
-            with st.spinner("Évaluation..."):
-                try:
-                    feedback = evaluer_reponse_candidat(
-                        st.session_state.question,
-                        reponse,
-                        st.session_state.offre_texte,
-                    )
-                    st.session_state.historique.append(
-                        {"question": st.session_state.question, "reponse": reponse}
-                    )
-                    st.session_state.dernier_feedback = feedback
-                    suivant = question_suivante(
-                        st.session_state.historique, st.session_state.offre_texte
-                    )
-                    if suivant["termine"] or not suivant["question"]:
-                        st.session_state.entretien_termine = True
-                        st.session_state.question = None
-                    else:
-                        st.session_state.question = suivant["question"]
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"Erreur : {exc}")
-    elif st.session_state.entretien_termine:
-        st.success("Entretien terminé. Tu peux relancer une simulation.")
-        if st.button("Relancer l'entretien"):
-            with st.spinner("Préparation de l'entretien..."):
-                try:
-                    st.session_state.question = premiere_question(
-                        st.session_state.cv_texte, st.session_state.offre_texte
-                    )
-                    st.session_state.historique = []
-                    st.session_state.dernier_feedback = None
-                    st.session_state.entretien_termine = False
-                except Exception as exc:
-                    st.error(f"Erreur : {exc}")
-            if st.session_state.question:
+if st.session_state.question and not st.session_state.entretien_termine:
+    bulle(True, st.session_state.question)
+    reponse = st.chat_input("Ta réponse...")
+    if reponse and reponse.strip():
+        with st.spinner("Évaluation..."):
+            try:
+                feedback = evaluer_reponse_candidat(
+                    st.session_state.question,
+                    reponse,
+                    st.session_state.offre_texte,
+                )
+                st.session_state.historique.append(
+                    {
+                        "question": st.session_state.question,
+                        "reponse": reponse,
+                        "feedback": feedback,
+                    }
+                )
+                st.session_state.dernier_feedback = feedback
+                suivant = question_suivante(
+                    st.session_state.historique, st.session_state.offre_texte
+                )
+                if suivant["termine"] or not suivant["question"]:
+                    st.session_state.entretien_termine = True
+                    st.session_state.question = None
+                else:
+                    st.session_state.question = suivant["question"]
                 st.rerun()
-
-with col_feedback:
-    st.markdown("**Feedback en direct**")
-    fb = st.session_state.dernier_feedback
-    if fb:
-        st.markdown(
-            f'<div class="fb-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">'
-            f"<b>Dernière réponse</b>{badge_note(fb['note'])}</div>"
-            f"<p style='margin:.3rem 0'>{fb['feedback']}</p>"
-            f"<b>Axes d'amélioration</b>"
-            f"<div style='margin-top:.3rem'>{liste_ou_vide(fb['axes_amelioration'])}</div>"
-            "</div>",
-            unsafe_allow_html=True,
-        )
-    else:
-        st.info("Le feedback apparaîtra après chaque réponse.")
+            except Exception as exc:
+                st.error(f"Erreur : {exc}")
+elif st.session_state.entretien_termine:
+    st.success("Entretien terminé. Tu peux relancer une simulation.")
+    if st.button("Relancer l'entretien"):
+        with st.spinner("Préparation de l'entretien..."):
+            try:
+                st.session_state.question = premiere_question(
+                    st.session_state.cv_texte, st.session_state.offre_texte
+                )
+                st.session_state.historique = []
+                st.session_state.dernier_feedback = None
+                st.session_state.entretien_termine = False
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Erreur : {exc}")
