@@ -28,14 +28,10 @@ st.markdown(
     .hero {
         background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
         color: white; padding: 1.6rem 2rem; border-radius: 16px;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.5rem; margin-top: 3.5rem;
     }
     .hero h1 { color: white !important; margin: 0; font-size: 1.9rem; }
     .hero p { margin: .3rem 0 0; opacity: .9; color: #e0e7ff !important; }
-    .card {
-        background: #111827; border: 1px solid #334155; border-radius: 14px;
-        padding: 1.4rem 1.6rem; margin-bottom: 1rem;
-    }
     .bubble-recruteur {
         background: #1e1b4b; border-left: 4px solid #818cf8;
         border-radius: 12px; padding: .7rem 1rem; margin-bottom: .6rem;
@@ -68,7 +64,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------- Etat ----------
+# ---------- État ----------
 ETAT_DEFAUT = {
     "cv_texte": None,
     "offre_texte": None,
@@ -114,24 +110,24 @@ def liste_ou_vide(items):
     return "\n".join(f"- {x}" for x in items) if items else "_Aucun._"
 
 
-# ---------- En-tete ----------
+# ---------- En-tête ----------
 st.markdown(
     '<div class="hero"><h1>JobCoach</h1>'
     "<p>Simulateur d'entretien et optimiseur de CV. "
-    "Analyse ton CV face a une offre, puis entraine-toi avec un recruteur virtuel.</p></div>",
+    "Analyse ton CV face à une offre, puis entraîne-toi avec un recruteur virtuel.</p></div>",
     unsafe_allow_html=True,
 )
 
 # =========================================================
-# ETAPE 1 : CV + offre -> analyse
+# ÉTAPE 1 : CV + offre -> analyse
 # =========================================================
 if st.session_state.analyse is None:
-    st.markdown('<span class="step-tag">ETAPE 1 / 2</span>', unsafe_allow_html=True)
+    st.markdown('<span class="step-tag">ÉTAPE 1 / 2</span>', unsafe_allow_html=True)
     st.markdown("### Analyser ton CV")
     st.write(
         "Importe ton CV et colle le texte de l'offre d'emploi. "
         "L'agent calculera ton score de correspondance, tes points forts "
-        "et les competences manquantes."
+        "et les compétences manquantes."
     )
 
     with st.container(border=True):
@@ -156,17 +152,19 @@ if st.session_state.analyse is None:
                     st.session_state.offre_texte = offre_texte
                 except Exception as exc:
                     st.error(f"Erreur d'analyse : {exc}")
+            if st.session_state.analyse is not None:
+                st.rerun()
     st.stop()
 
 # =========================================================
-# Analyse disponible : resume + lancement simulation
+# Analyse disponible : résumé + lancement simulation
 # =========================================================
 a = st.session_state.analyse
 
 if st.session_state.question is None and not st.session_state.historique:
-    # ---- Resultat de l'analyse ----
-    st.markdown('<span class="step-tag">ETAPE 1 / 2</span>', unsafe_allow_html=True)
-    st.markdown("### Resultat de l'analyse")
+    # ---- Résultat de l'analyse ----
+    st.markdown('<span class="step-tag">ÉTAPE 1 / 2</span>', unsafe_allow_html=True)
+    st.markdown("### Résultat de l'analyse")
 
     note = a["note_matching"]
     st.markdown(
@@ -184,12 +182,12 @@ if st.session_state.question is None and not st.session_state.historique:
         st.markdown("**Points forts**")
         st.markdown(liste_ou_vide(a["forces"]))
     with c2:
-        st.markdown("**Competences manquantes**")
+        st.markdown("**Compétences manquantes**")
         st.markdown(liste_ou_vide(a["competences_manquantes"]))
 
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("Demarrer la simulation d'entretien", type="primary"):
-        with st.spinner("Preparation de l'entretien..."):
+    if st.button("Démarrer la simulation d'entretien", type="primary"):
+        with st.spinner("Préparation de l'entretien..."):
             try:
                 st.session_state.question = premiere_question(
                     st.session_state.cv_texte, st.session_state.offre_texte
@@ -199,19 +197,21 @@ if st.session_state.question is None and not st.session_state.historique:
                 st.session_state.entretien_termine = False
             except Exception as exc:
                 st.error(f"Erreur : {exc}")
+        if st.session_state.question:
+            st.rerun()
     st.stop()
 
 # =========================================================
-# ETAPE 2 : simulation d'entretien
+# ÉTAPE 2 : simulation d'entretien
 # =========================================================
-st.markdown('<span class="step-tag">ETAPE 2 / 2</span>', unsafe_allow_html=True)
+st.markdown('<span class="step-tag">ÉTAPE 2 / 2</span>', unsafe_allow_html=True)
 st.markdown("### Simulation d'entretien")
 
-with st.expander("Voir le resultat de l'analyse"):
+with st.expander("Voir le résultat de l'analyse"):
     st.metric("Note de correspondance", f"{a['note_matching']}/100")
     st.markdown("**Points forts**")
     st.markdown(liste_ou_vide(a["forces"]))
-    st.markdown("**Competences manquantes**")
+    st.markdown("**Compétences manquantes**")
     st.markdown(liste_ou_vide(a["competences_manquantes"]))
 
 col_chat, col_feedback = st.columns([3, 2])
@@ -223,9 +223,9 @@ with col_chat:
 
     if st.session_state.question and not st.session_state.entretien_termine:
         bulle(True, st.session_state.question)
-        reponse = st.chat_input("Ta reponse...")
+        reponse = st.chat_input("Ta réponse...")
         if reponse and reponse.strip():
-            with st.spinner("Evaluation..."):
+            with st.spinner("Évaluation..."):
                 try:
                     feedback = evaluer_reponse_candidat(
                         st.session_state.question,
@@ -248,15 +248,20 @@ with col_chat:
                 except Exception as exc:
                     st.error(f"Erreur : {exc}")
     elif st.session_state.entretien_termine:
-        st.success("Entretien termine. Tu peux relancer une simulation.")
+        st.success("Entretien terminé. Tu peux relancer une simulation.")
         if st.button("Relancer l'entretien"):
-            st.session_state.question = premiere_question(
-                st.session_state.cv_texte, st.session_state.offre_texte
-            )
-            st.session_state.historique = []
-            st.session_state.dernier_feedback = None
-            st.session_state.entretien_termine = False
-            st.rerun()
+            with st.spinner("Préparation de l'entretien..."):
+                try:
+                    st.session_state.question = premiere_question(
+                        st.session_state.cv_texte, st.session_state.offre_texte
+                    )
+                    st.session_state.historique = []
+                    st.session_state.dernier_feedback = None
+                    st.session_state.entretien_termine = False
+                except Exception as exc:
+                    st.error(f"Erreur : {exc}")
+            if st.session_state.question:
+                st.rerun()
 
 with col_feedback:
     st.markdown("**Feedback en direct**")
@@ -264,12 +269,12 @@ with col_feedback:
     if fb:
         st.markdown(
             f'<div class="fb-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">'
-            f"<b>Derniere reponse</b>{badge_note(fb['note'])}</div>"
+            f"<b>Dernière réponse</b>{badge_note(fb['note'])}</div>"
             f"<p style='margin:.3rem 0'>{fb['feedback']}</p>"
-            f"<b>Axes d'amelioration</b>"
+            f"<b>Axes d'amélioration</b>"
             f"<div style='margin-top:.3rem'>{liste_ou_vide(fb['axes_amelioration'])}</div>"
             "</div>",
             unsafe_allow_html=True,
         )
     else:
-        st.info("Le feedback apparaitra apres chaque reponse.")
+        st.info("Le feedback apparaîtra après chaque réponse.")
