@@ -2,11 +2,12 @@
 
 Agent simulateur d'entretien et optimiseur de CV.
 
+
 ## Fonctionnalites
 - Analyse croisee CV (PDF ou TXT) vs offre d'emploi (texte) : points forts, competences manquantes, note de matching.
 - Simulation d'entretien : un recruteur pose les questions une par une (mode technique, RH ou mixte), avec fin automatique.
 - Feedback en direct : note /5 + axes d'amelioration apres chaque reponse.
-- Bilan final : note globale, points forts/faibles et conseil personnalise.
+
 
 ## Installation
 ```
