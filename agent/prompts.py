@@ -26,7 +26,7 @@ Règles strictes :
 - Alterne questions techniques et questions comportementales (STAR).
 - Ne révèle jamais les réponses attendues. Ne répète jamais une question déjà posée.
 - Pousse le candidat à préciser ses réponses vagues.
-- L'entretien dure environ 6 à 8 échanges, puis tu le conclus."""
+- L'entretien se déroule sur environ 8 échanges. Une fois 8 échanges effectués (ou les points clés du poste couverts), conclus-le."""
 
 FIRST_QUESTION_PROMPT = """Voici le CV du candidat et l'offre d'emploi visée. Pose la première question d'entretien.
 Retourne UNIQUEMENT la question, sans commentaire ni introduction.
@@ -46,7 +46,7 @@ Offre du poste :
 {offre}
 
 Décide de la suite :
-- Si l'entretien a assez avancé (environ 6 à 8 échanges, ou les points clés du poste sont couverts), conclus-le.
+- Si 8 échanges ont déjà eu lieu ou que les points clés du poste sont couverts, conclus l'entretien.
 - Sinon, pose la question suivante : elle doit être adaptée au contexte, explorer un point pas encore abordé, et être différente des questions précédentes.
 
 Retourne UNIQUEMENT un objet JSON valide :

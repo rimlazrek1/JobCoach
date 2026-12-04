@@ -4,6 +4,7 @@ from agent.analyzer import analyser_cv_offre
 from agent.cv_extractor import extraire_texte_cv
 from agent.evaluator import evaluer_reponse_candidat
 from agent.interviewer import premiere_question, question_suivante
+from agent.pdf_export import OBJECTIF_ECHANGES, pdf_analyse, pdf_entretien
 
 st.set_page_config(page_title="JobCoach", layout="wide")
 
@@ -215,20 +216,29 @@ if st.session_state.page == "resultat":
         st.markdown("**Compétences manquantes**")
         st.markdown(liste_ou_vide(a["competences_manquantes"]))
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("Démarrer la simulation d'entretien", type="primary"):
-        with st.spinner("Préparation de l'entretien..."):
-            try:
-                st.session_state.question = premiere_question(
-                    st.session_state.cv_texte, st.session_state.offre_texte
-                )
-                st.session_state.historique = []
-                st.session_state.dernier_feedback = None
-                st.session_state.entretien_termine = False
-                st.session_state.page = "entretien"
-                st.rerun()
-            except Exception as exc:
-                st.error(f"Erreur : {exc}")
+    col_export, col_simul = st.columns([1, 2])
+    with col_export:
+        st.download_button(
+            "Exporter l'analyse (PDF)",
+            data=pdf_analyse(a),
+            file_name="jobcoach_analyse.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+        )
+    with col_simul:
+        if st.button("Démarrer la simulation d'entretien", type="primary", use_container_width=True):
+            with st.spinner("Préparation de l'entretien..."):
+                try:
+                    st.session_state.question = premiere_question(
+                        st.session_state.cv_texte, st.session_state.offre_texte
+                    )
+                    st.session_state.historique = []
+                    st.session_state.dernier_feedback = None
+                    st.session_state.entretien_termine = False
+                    st.session_state.page = "entretien"
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Erreur : {exc}")
     st.stop()
 
 # =========================================================
@@ -241,9 +251,20 @@ if a is None:
 st.markdown('<span class="step-tag">ÉTAPE 2 / 2</span>', unsafe_allow_html=True)
 st.markdown("### Simulation d'entretien")
 
-col_titre, col_quitter = st.columns([4, 1])
+col_titre, col_export, col_quitter = st.columns([3, 1, 1])
+with col_export:
+    if st.session_state.historique:
+        st.download_button(
+            "Exporter (PDF)",
+            data=pdf_entretien(
+                st.session_state.historique, st.session_state.offre_texte or ""
+            ),
+            file_name="jobcoach_entretien.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+        )
 with col_quitter:
-    if st.button("Quitter l'entretien"):
+    if st.button("Quitter l'entretien", use_container_width=True):
         st.session_state.page = "resultat"
         st.rerun()
 
@@ -253,6 +274,13 @@ with st.expander("Voir le résultat de l'analyse"):
     st.markdown(liste_ou_vide(a["forces"]))
     st.markdown("**Compétences manquantes**")
     st.markdown(liste_ou_vide(a["competences_manquantes"]))
+
+fait = len(st.session_state.historique)
+if fait or st.session_state.question:
+    st.progress(min(fait / OBJECTIF_ECHANGES, 1.0))
+    st.caption(
+        f"Échange {min(fait, OBJECTIF_ECHANGES)} / {OBJECTIF_ECHANGES}"
+    )
 
 for echange in st.session_state.historique:
     bulle(True, echange["question"])
