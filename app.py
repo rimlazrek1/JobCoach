@@ -207,6 +207,8 @@ if st.session_state.page == "resultat":
         f'style="width:{note}%"></div></div>',
         unsafe_allow_html=True,
     )
+    if a.get("justification"):
+        st.caption(f"Justification : {a['justification']}")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -270,17 +272,12 @@ with col_quitter:
 
 with st.expander("Voir le résultat de l'analyse"):
     st.metric("Note de correspondance", f"{a['note_matching']}/100")
+    if a.get("justification"):
+        st.caption(f"Justification : {a['justification']}")
     st.markdown("**Points forts**")
     st.markdown(liste_ou_vide(a["forces"]))
     st.markdown("**Compétences manquantes**")
     st.markdown(liste_ou_vide(a["competences_manquantes"]))
-
-fait = len(st.session_state.historique)
-if fait or st.session_state.question:
-    st.progress(min(fait / OBJECTIF_ECHANGES, 1.0))
-    st.caption(
-        f"Échange {min(fait, OBJECTIF_ECHANGES)} / {OBJECTIF_ECHANGES}"
-    )
 
 for echange in st.session_state.historique:
     bulle(True, echange["question"])
@@ -345,3 +342,10 @@ elif st.session_state.entretien_termine:
                 st.rerun()
             except Exception as exc:
                 st.error(f"Erreur : {exc}")
+
+fait = len(st.session_state.historique)
+if fait or st.session_state.question:
+    st.progress(min(fait / OBJECTIF_ECHANGES, 1.0))
+    st.caption(
+        f"Échange {min(fait, OBJECTIF_ECHANGES)} / {OBJECTIF_ECHANGES}"
+    )

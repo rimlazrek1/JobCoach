@@ -5,13 +5,15 @@ Retourne UNIQUEMENT un objet JSON valide avec cette structure :
 {{
   "forces": ["..."],
   "competences_manquantes": ["..."],
-  "note_matching": <entier de 0 a 100>
+  "note_matching": <entier de 0 a 100>,
+  "justification": "1-2 phrases expliquant la note"
 }}
 
-Regles pour la note :
-- La note doit etre coherente avec les elements listes : plus il y a de competences manquantes ou d'ecarts, plus la note est basse.
-- La note 100 est reservee au cas ou le CV correspond parfaitement a l'offre, sans aucun ecart.
-- Si tu met la note au-dessus de 90, justifie-toi implicitement : soit "competences_manquantes" est vide parce que tout correspond, soit la note doit etre plus basse.
+Regles STRICTES pour la note :
+- "competences_manquantes" liste TOUS les ecarts entre le CV et l'offre : competences techniques, experience, formation, soft skills, secteur, etc.
+- Si "competences_manquantes" est vide, la note DOIT etre 100.
+- Sinon, la note doit etre inferieure a 100 et chaque ecart doit figurer dans la liste.
+- Ne donne jamais une note inferieure a 100 avec une liste vide : sois coherent.
 
 CV:
 {cv}

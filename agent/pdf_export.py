@@ -1,34 +1,60 @@
+import os
+import unicodedata
 from datetime import datetime
 
 from fpdf import FPDF
 
 OBJECTIF_ECHANGES = 8
 
+POLICES = {
+    "": r"C:\Windows\Fonts\arial.ttf",
+    "B": r"C:\Windows\Fonts\arialbd.ttf",
+}
+
+
+def _font(pdf: FPDF) -> str:
+    return getattr(pdf, "_police_nom", "helvetica")
+
 
 def _mc(pdf: FPDF, hauteur: float, texte: str):
+    texte = unicodedata.normalize("NFKC", str(texte))
+    texte = "".join(ch for ch in texte if ord(ch) < 0x10000)
+    if _font(pdf) == "helvetica":
+        texte = texte.encode("cp1252", errors="replace").decode("cp1252")
     pdf.multi_cell(
         0, hauteur, texte, new_x="LMARGIN", new_y="NEXT"
     )
+
+
+def _police(pdf: FPDF) -> str:
+    """Retourne le nom de la police a utiliser (Unicode si possible)."""
+    if all(os.path.exists(p) for p in POLICES.values()):
+        for style, chemin in POLICES.items():
+            pdf.add_font("arial", style, chemin)
+        return "arial"
+    return "helvetica"
 
 
 def _pdf_debase(titre: str) -> FPDF:
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
-    pdf.set_font("helvetica", "B", 16)
+    police = _police(pdf)
+    pdf.set_font(police, "B", 16)
     _mc(pdf, 9, titre)
-    pdf.set_font("helvetica", "", 9)
+    pdf.set_font(police, "", 9)
     pdf.set_text_color(120)
     _mc(pdf, 6, f"Genere le {datetime.now():%d/%m/%Y a %H:%M}")
     pdf.ln(4)
     pdf.set_text_color(0)
+    pdf._police_nom = police
     return pdf
 
 
 def _section(pdf: FPDF, titre: str):
-    pdf.set_font("helvetica", "B", 12)
+    pdf.set_font(_font(pdf), "B", 12)
     _mc(pdf, 7, titre)
-    pdf.set_font("helvetica", "", 11)
+    pdf.set_font(_font(pdf), "", 11)
 
 
 def _liste(pdf: FPDF, items: list, vide: str = "Aucun"):
@@ -47,10 +73,15 @@ def pdf_analyse(analyse: dict) -> bytes:
     pdf = _pdf_debase("JobCoach - Resultat de l'analyse")
 
     _section(pdf, "Note de correspondance")
-    pdf.set_font("helvetica", "B", 20)
+    pdf.set_font(_font(pdf), "B", 20)
     _mc(pdf, 12, f"{analyse['note_matching']}/100")
-    pdf.set_font("helvetica", "", 11)
+    pdf.set_font(_font(pdf), "", 11)
     pdf.ln(4)
+
+    if analyse.get("justification"):
+        _section(pdf, "Justification")
+        _mc(pdf, 5, analyse["justification"])
+        pdf.ln(3)
 
     _section(pdf, "Points forts")
     _liste(pdf, analyse.get("forces", []))
@@ -67,7 +98,7 @@ def pdf_entretien(historique: list[dict], offre_texte: str = "") -> bytes:
 
     if offre_texte:
         _section(pdf, "Offre d'emploi")
-        pdf.set_font("helvetica", "", 10)
+        pdf.set_font(_font(pdf), "", 10)
         extrait = offre_texte[:1500]
         _mc(pdf, 5, extrait + ("..." if len(offre_texte) > 1500 else ""))
         pdf.ln(3)
@@ -75,20 +106,20 @@ def pdf_entretien(historique: list[dict], offre_texte: str = "") -> bytes:
     _section(pdf, f"Echanges ({len(historique)})")
     for i, echange in enumerate(historique, 1):
         fb = echange.get("feedback") or {}
-        pdf.set_font("helvetica", "B", 11)
+        pdf.set_font(_font(pdf), "B", 11)
         _mc(pdf, 7, f"Echange {i}")
-        pdf.set_font("helvetica", "B", 10)
+        pdf.set_font(_font(pdf), "B", 10)
         _mc(pdf, 6, "Question :")
-        pdf.set_font("helvetica", "", 10)
+        pdf.set_font(_font(pdf), "", 10)
         _mc(pdf, 5, echange["question"])
-        pdf.set_font("helvetica", "B", 10)
+        pdf.set_font(_font(pdf), "B", 10)
         _mc(pdf, 6, "Reponse :")
-        pdf.set_font("helvetica", "", 10)
+        pdf.set_font(_font(pdf), "", 10)
         _mc(pdf, 5, echange["reponse"])
         if fb:
-            pdf.set_font("helvetica", "B", 10)
+            pdf.set_font(_font(pdf), "B", 10)
             _mc(pdf, 6, f"Note : {fb.get('note', '-')}/5")
-            pdf.set_font("helvetica", "", 10)
+            pdf.set_font(_font(pdf), "", 10)
             _mc(pdf, 5, fb.get("feedback", ""))
             axes = fb.get("axes_amelioration") or []
             if axes:
