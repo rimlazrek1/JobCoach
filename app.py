@@ -344,7 +344,10 @@ elif st.session_state.entretien_termine:
                 st.error(f"Erreur : {exc}")
 
 fait = len(st.session_state.historique)
-if fait or st.session_state.question:
+if st.session_state.entretien_termine and fait:
+    st.progress(1.0)
+    st.caption(f"Entretien terminé — {fait} échange{'s' if fait > 1 else ''}")
+elif fait or st.session_state.question:
     st.progress(min(fait / OBJECTIF_ECHANGES, 1.0))
     st.caption(
         f"Échange {min(fait, OBJECTIF_ECHANGES)} / {OBJECTIF_ECHANGES}"
