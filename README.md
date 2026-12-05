@@ -2,6 +2,12 @@
 
 Agent simulateur d'entretien et optimiseur de CV.
 
+Architecture : **frontend React (Vite)** + **backend FastAPI** + API Gemini.
+Voir `DEPLOYMENT.md` pour le deploiement.
+
+**Version locale :** `streamlit run app.py` (interface Streamlit alternative)
+ou `uvicorn backend.main:app` + `cd frontend && npm run dev` (React).
+
 **Version en ligne :** https://jobcoach-app.streamlit.app
 
 ## Fonctionnalites
@@ -26,15 +32,11 @@ streamlit run app.py
 Puis ouvrir http://localhost:8501
 
 ## Structure
-- `app.py` : interface Streamlit (saisie -> analyse -> entretien).
-- `agent/config.py` : chargement cle API + modele Gemini (`google-genai`).
-- `agent/cv_extractor.py` : `extraire_texte_cv(fichier)` — PDF texte ou scanne, TXT.
-- `agent/analyzer.py` : `analyser_cv_offre(cv, offre)`.
-- `agent/interviewer.py` : `premiere_question`, `question_suivante`.
-- `agent/evaluator.py` : `evaluer_reponse_candidat(question, reponse, contexte)`.
-- `agent/pdf_export.py` : generation des PDF (analyse + entretien).
-- `agent/utils.py` : parsing JSON et formatage d'historique.
-- `agent/prompts.py` : prompts systeme.
+- `app.py` : interface Streamlit (alternative, meme logique agent).
+- `backend/main.py` : API FastAPI (`/api/analyze`, `/api/interview/*`, `/api/evaluate`, `/api/export/*`).
+- `frontend/` : app React + Vite (UI principale).
+- `agent/` : logique agent (prompts, Gemini, PDF).
+- `DEPLOYMENT.md` : guide de deploiement Render + Vercel.
 
 ## Limites (MVP)
 - Pas de scraping d'URL d'offre (texte colle uniquement).

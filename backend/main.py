@@ -1,0 +1,144 @@
+import os
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+from pydantic import BaseModel
+
+from agent.analyzer import analyser_cv_offre
+from agent.cv_extractor import extraire_texte_cv
+from agent.evaluator import evaluer_reponse_candidat
+from agent.interviewer import premiere_question, question_suivante
+from agent.pdf_export import pdf_analyse, pdf_entretien
+
+load_dotenv()
+
+app = FastAPI(title="JobCoach API")
+
+ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:8501"
+).split(",")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class AnalyseRequest(BaseModel):
+    cv_texte: str
+    offre_texte: str
+
+
+class Echange(BaseModel):
+    question: str
+    reponse: str
+
+
+class EntretienRequest(BaseModel):
+    historique: list[Echange]
+    offre_texte: str
+
+
+class EvaluationRequest(BaseModel):
+    question: str
+    reponse: str
+    contexte: str
+
+
+class DebutRequest(BaseModel):
+    cv_texte: str
+    offre_texte: str
+
+
+class ExportAnalyseRequest(BaseModel):
+    analyse: dict
+
+
+class ExportEntretienRequest(BaseModel):
+    historique: list[Echange]
+    offre_texte: str
+
+
+def _erreur(exc: Exception) -> HTTPException:
+    return HTTPException(status_code=500, detail=str(exc))
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/analyze")
+def analyze(req: AnalyseRequest):
+    try:
+        return analyser_cv_offre(req.cv_texte, req.offre_texte)
+    except Exception as exc:
+        raise _erreur(exc)
+
+
+@app.post("/api/analyze-file")
+async def analyze_file(
+    fichier: UploadFile = File(...), offre: str = Form(...)
+):
+    try:
+        cv_texte = extraire_texte_cv(fichier)
+        analyse = analyser_cv_offre(cv_texte, offre)
+    except Exception as exc:
+        raise _erreur(exc)
+    return {"cv_texte": cv_texte, "analyse": analyse}
+
+
+@app.post("/api/interview/start")
+def interview_start(req: DebutRequest):
+    try:
+        return {"question": premiere_question(req.cv_texte, req.offre_texte)}
+    except Exception as exc:
+        raise _erreur(exc)
+
+
+@app.post("/api/interview/next")
+def interview_next(req: EntretienRequest):
+    try:
+        return question_suivante(
+            [e.model_dump() for e in req.historique], req.offre_texte
+        )
+    except Exception as exc:
+        raise _erreur(exc)
+
+
+@app.post("/api/evaluate")
+def evaluate(req: EvaluationRequest):
+    try:
+        return evaluer_reponse_candidat(
+            req.question, req.reponse, req.contexte
+        )
+    except Exception as exc:
+        raise _erreur(exc)
+
+
+@app.post("/api/export/analyse")
+def export_analyse(req: ExportAnalyseRequest):
+    try:
+        return Response(
+            content=pdf_analyse(req.analyse),
+            media_type="application/pdf",
+            headers={"Content-Disposition": "attachment; filename=jobcoach_analyse.pdf"},
+        )
+    except Exception as exc:
+        raise _erreur(exc)
+
+
+@app.post("/api/export/entretien")
+def export_entretien(req: ExportEntretienRequest):
+    try:
+        historique = [e.model_dump() for e in req.historique]
+        return Response(
+            content=pdf_entretien(historique, req.offre_texte),
+            media_type="application/pdf",
+            headers={"Content-Disposition": "attachment; filename=jobcoach_entretien.pdf"},
+        )
+    except Exception as exc:
+        raise _erreur(exc)

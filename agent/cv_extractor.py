@@ -24,7 +24,11 @@ def _extraire_texte_pdf_vision(pdf_bytes: bytes) -> str:
 def extraire_texte_cv(fichier) -> str:
     """Extrait le texte d'un CV. Accepte un chemin de fichier, un UploadedFile
     Streamlit (.pdf ou .txt)."""
-    nom = getattr(fichier, "name", None) or str(fichier)
+    nom = (
+        getattr(fichier, "name", None)
+        or getattr(fichier, "filename", None)
+        or str(fichier)
+    )
 
     if nom.lower().endswith(".txt"):
         data = fichier if isinstance(fichier, (bytes, str)) else fichier.read()

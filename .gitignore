@@ -6,3 +6,5 @@ venv/
 *.pdf
 texte.md
 livrables.md
+node_modules/
+dist/
