@@ -14,9 +14,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY agent/ agent/
+COPY run.py .
 COPY backend/ backend/
 COPY --from=front /app/frontend/dist frontend/dist
 
 ENV PORT=7860
 EXPOSE 7860
-CMD uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+CMD ["python", "run.py"]
