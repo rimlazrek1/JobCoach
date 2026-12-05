@@ -70,7 +70,12 @@ def _erreur(exc: Exception) -> HTTPException:
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    from agent.config import GOOGLE_API_KEY
+
+    return {
+        "status": "ok",
+        "gemini_key": bool(GOOGLE_API_KEY),
+    }
 
 
 @app.post("/api/analyze")
