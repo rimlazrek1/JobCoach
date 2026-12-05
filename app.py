@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 
 from agent.analyzer import analyser_cv_offre
 from agent.cv_extractor import extraire_texte_cv
@@ -82,6 +83,7 @@ ETAT_DEFAUT = {
     "historique": [],
     "dernier_feedback": None,
     "entretien_termine": False,
+    "scroll_bas": False,
 }
 for cle, valeur in ETAT_DEFAUT.items():
     st.session_state.setdefault(cle, valeur)
@@ -324,6 +326,7 @@ if st.session_state.question and not st.session_state.entretien_termine:
                     }
                 )
                 st.session_state.dernier_feedback = feedback
+                st.session_state.scroll_bas = True
                 suivant = question_suivante(
                     st.session_state.historique, st.session_state.offre_texte
                 )
@@ -358,4 +361,27 @@ elif fait or st.session_state.question:
     st.progress(min(fait / OBJECTIF_ECHANGES, 1.0))
     st.caption(
         f"Échange {min(fait, OBJECTIF_ECHANGES)} / {OBJECTIF_ECHANGES}"
+    )
+
+if st.session_state.scroll_bas:
+    st.session_state.scroll_bas = False
+    components.html(
+        """
+        <script>
+        function scrollBottom() {
+            const sels = ['.block-container', '[data-testid="stAppViewContainer"]', 'section.main'];
+            for (const s of sels) {
+                const el = window.parent.document.querySelector(s);
+                if (el && el.scrollHeight > el.clientHeight) {
+                    el.scrollTop = el.scrollHeight;
+                    return;
+                }
+            }
+            window.parent.scrollTo(0, document.body.scrollHeight);
+        }
+        setTimeout(scrollBottom, 150);
+        setTimeout(scrollBottom, 600);
+        </script>
+        """,
+        height=0,
     )
