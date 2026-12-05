@@ -1,9 +1,11 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from agent.analyzer import analyser_cv_offre
@@ -144,3 +146,20 @@ def export_entretien(req: ExportEntretienRequest):
         )
     except Exception as exc:
         raise _erreur(exc)
+
+
+# Frontend statique (build React) — optionnel, présent en production
+DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if DIST_DIR.exists():
+    assets_dir = DIST_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404)
+        fichier = DIST_DIR / full_path
+        if full_path and fichier.is_file():
+            return FileResponse(fichier)
+        return FileResponse(DIST_DIR / "index.html")

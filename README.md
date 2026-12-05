@@ -1,3 +1,9 @@
+---
+title: JobCoach
+sdk: docker
+app_file: Dockerfile
+---
+
 # JobCoach
 
 Agent simulateur d'entretien et optimiseur de CV.
