@@ -19,7 +19,7 @@ load_dotenv()
 app = FastAPI(title="JobCoach API")
 
 ALLOWED_ORIGINS = os.getenv(
-    "ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:8501"
+    "ALLOWED_ORIGINS", "http://localhost:5173"
 ).split(",")
 app.add_middleware(
     CORSMiddleware,

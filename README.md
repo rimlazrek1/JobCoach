@@ -7,10 +7,9 @@ Le backend sert le build React : **une seule URL** en production.
 Voir `DEPLOYMENT.md` pour le deploiement.
 
 **Version locale :** `cd frontend && npm run dev` (React, proxy `/api`) +
-`.venv\Scripts\python run.py` (backend), ou `streamlit run app.py` (interface Streamlit alternative).
+`.venv\Scripts\python run.py` (backend).
 
-**Version en ligne :** https://jobcoach-app.streamlit.app (Streamlit) —
-la version React+FastAPI est deployee sur Railway (voir `DEPLOYMENT.md`).
+**Version en ligne :** déployée sur Railway — une seule URL (frontend + API), voir `DEPLOYMENT.md`.
 
 ## Fonctionnalites
 - Analyse croisee CV (PDF ou TXT, y compris PDF scannes via Gemini) vs offre d'emploi (texte) : points forts, competences manquantes, note de matching /100 avec justification, et suggestions concretes d'optimisation du CV.
@@ -38,7 +37,6 @@ npm run dev
 Puis ouvrir http://localhost:5173
 
 ## Structure
-- `app.py` : interface Streamlit (alternative, meme logique agent).
 - `backend/main.py` : API FastAPI (`/api/analyze`, `/api/interview/*`, `/api/evaluate`, `/api/export/*`).
 - `frontend/` : app React + Vite (UI principale).
 - `agent/` : logique agent (prompts, Gemini, PDF).
