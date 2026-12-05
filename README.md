@@ -5,7 +5,7 @@ Agent simulateur d'entretien et optimiseur de CV.
 **Version en ligne :** https://jobcoach-app.streamlit.app
 
 ## Fonctionnalites
-- Analyse croisee CV (PDF ou TXT, y compris PDF scannes via Gemini) vs offre d'emploi (texte) : points forts, competences manquantes, note de matching /100 avec justification.
+- Analyse croisee CV (PDF ou TXT, y compris PDF scannes via Gemini) vs offre d'emploi (texte) : points forts, competences manquantes, note de matching /100 avec justification, et suggestions concretes d'optimisation du CV.
 - Simulation d'entretien : un recruteur pose les questions une par une, avec barre de progression (8 echanges) et fin automatique.
 - Feedback en direct : note /5 + axes d'amelioration affiches sous chaque reponse.
 - Export PDF : analyse et rapport d'entretien complet (questions, reponses, notes, feedbacks).

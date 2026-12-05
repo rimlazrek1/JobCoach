@@ -89,6 +89,12 @@ def pdf_analyse(analyse: dict) -> bytes:
 
     _section(pdf, "Competences manquantes")
     _liste(pdf, analyse.get("competences_manquantes", []))
+    pdf.ln(3)
+
+    suggestions = analyse.get("suggestions_optimisation") or []
+    if suggestions:
+        _section(pdf, "Suggestions d'optimisation du CV")
+        _liste(pdf, suggestions)
 
     return _sortie(pdf)
 

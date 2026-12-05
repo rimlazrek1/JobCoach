@@ -218,6 +218,10 @@ if st.session_state.page == "resultat":
         st.markdown("**Compétences manquantes**")
         st.markdown(liste_ou_vide(a["competences_manquantes"]))
 
+    if a.get("suggestions_optimisation"):
+        st.markdown("**Suggestions d'optimisation du CV**")
+        st.markdown(liste_ou_vide(a["suggestions_optimisation"]))
+
     col_export, col_simul = st.columns([1, 2])
     with col_export:
         st.download_button(
@@ -278,6 +282,9 @@ with st.expander("Voir le résultat de l'analyse"):
     st.markdown(liste_ou_vide(a["forces"]))
     st.markdown("**Compétences manquantes**")
     st.markdown(liste_ou_vide(a["competences_manquantes"]))
+    if a.get("suggestions_optimisation"):
+        st.markdown("**Suggestions d'optimisation du CV**")
+        st.markdown(liste_ou_vide(a["suggestions_optimisation"]))
 
 for echange in st.session_state.historique:
     bulle(True, echange["question"])

@@ -6,7 +6,8 @@ Retourne UNIQUEMENT un objet JSON valide avec cette structure :
   "forces": ["..."],
   "competences_manquantes": ["..."],
   "note_matching": <entier de 0 a 100>,
-  "justification": "1-2 phrases expliquant la note"
+  "justification": "1-2 phrases expliquant la note",
+  "suggestions_optimisation": ["..."]
 }}
 
 Regles STRICTES pour la note :
@@ -14,6 +15,12 @@ Regles STRICTES pour la note :
 - Si "competences_manquantes" est vide, la note DOIT etre 100.
 - Sinon, la note doit etre inferieure a 100 et chaque ecart doit figurer dans la liste.
 - Ne donne jamais une note inferieure a 100 avec une liste vide : sois coherent.
+
+"suggestions_optimisation" doit contenir 3 a 6 conseils CONCRETS et actionnables pour ameliorer le CV par rapport a cette offre, par exemple :
+- les mots-cles exacts de l'offre a integrer dans le CV
+- une experience ou competence a reformuler avec des chiffres/resultats
+- une section a ajouter ou renforcer (projets, certifications, langues)
+Chaque conseil doit etre specifique au CV et a l'offre analyses, pas generique.
 
 CV:
 {cv}
