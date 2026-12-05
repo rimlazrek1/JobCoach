@@ -6,10 +6,18 @@ from fpdf import FPDF
 
 OBJECTIF_ECHANGES = 8
 
-POLICES = {
-    "": r"C:\Windows\Fonts\arial.ttf",
-    "B": r"C:\Windows\Fonts\arialbd.ttf",
-}
+_DOSSIER_POLICES = os.path.join(os.path.dirname(__file__), "fonts")
+
+POLICES_CANDIDATES = [
+    {
+        "": os.path.join(_DOSSIER_POLICES, "DejaVuSans.ttf"),
+        "B": os.path.join(_DOSSIER_POLICES, "DejaVuSans-Bold.ttf"),
+    },
+    {
+        "": r"C:\Windows\Fonts\arial.ttf",
+        "B": r"C:\Windows\Fonts\arialbd.ttf",
+    },
+]
 
 
 def _font(pdf: FPDF) -> str:
@@ -20,7 +28,7 @@ def _mc(pdf: FPDF, hauteur: float, texte: str):
     texte = unicodedata.normalize("NFKC", str(texte))
     texte = "".join(ch for ch in texte if ord(ch) < 0x10000)
     if _font(pdf) == "helvetica":
-        texte = texte.encode("cp1252", errors="replace").decode("cp1252")
+        texte = texte.encode("latin-1", errors="replace").decode("latin-1")
     pdf.multi_cell(
         0, hauteur, texte, new_x="LMARGIN", new_y="NEXT"
     )
@@ -28,10 +36,11 @@ def _mc(pdf: FPDF, hauteur: float, texte: str):
 
 def _police(pdf: FPDF) -> str:
     """Retourne le nom de la police a utiliser (Unicode si possible)."""
-    if all(os.path.exists(p) for p in POLICES.values()):
-        for style, chemin in POLICES.items():
-            pdf.add_font("arial", style, chemin)
-        return "arial"
+    for candidate in POLICES_CANDIDATES:
+        if all(os.path.exists(p) for p in candidate.values()):
+            for style, chemin in candidate.items():
+                pdf.add_font("doc", style, chemin)
+            return "doc"
     return "helvetica"
 
 
