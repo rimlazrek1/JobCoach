@@ -84,7 +84,9 @@ async def analyze_file(
     fichier: UploadFile = File(...), offre: str = Form(...)
 ):
     try:
-        cv_texte = extraire_texte_cv(fichier)
+        cv_texte = extraire_texte_cv(
+            await fichier.read(), nom_fichier=fichier.filename
+        )
         analyse = analyser_cv_offre(cv_texte, offre)
     except Exception as exc:
         raise _erreur(exc)

@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL ?? "";
+const API = (import.meta.env.VITE_API_URL ?? "") + "/api";
 
 async function post(url, body, isForm = false) {
   const res = await fetch(API + url, {

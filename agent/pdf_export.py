@@ -53,7 +53,7 @@ def _pdf_debase(titre: str) -> FPDF:
     _mc(pdf, 9, titre)
     pdf.set_font(police, "", 9)
     pdf.set_text_color(120)
-    _mc(pdf, 6, f"Genere le {datetime.now():%d/%m/%Y a %H:%M}")
+    _mc(pdf, 6, f"Généré le {datetime.now():%d/%m/%Y a %H:%M}")
     pdf.ln(4)
     pdf.set_text_color(0)
     pdf._police_nom = police
@@ -79,7 +79,7 @@ def _sortie(pdf: FPDF) -> bytes:
 
 
 def pdf_analyse(analyse: dict) -> bytes:
-    pdf = _pdf_debase("JobCoach - Resultat de l'analyse")
+    pdf = _pdf_debase("JobCoach - Résultat de l'analyse")
 
     _section(pdf, "Note de correspondance")
     pdf.set_font(_font(pdf), "B", 20)
@@ -96,7 +96,7 @@ def pdf_analyse(analyse: dict) -> bytes:
     _liste(pdf, analyse.get("forces", []))
     pdf.ln(3)
 
-    _section(pdf, "Competences manquantes")
+    _section(pdf, "Compétences manquantes")
     _liste(pdf, analyse.get("competences_manquantes", []))
     pdf.ln(3)
 
@@ -118,7 +118,7 @@ def pdf_entretien(historique: list[dict], offre_texte: str = "") -> bytes:
         _mc(pdf, 5, extrait + ("..." if len(offre_texte) > 1500 else ""))
         pdf.ln(3)
 
-    _section(pdf, f"Echanges ({len(historique)})")
+    _section(pdf, f"Échanges ({len(historique)})")
     for i, echange in enumerate(historique, 1):
         fb = echange.get("feedback") or {}
         pdf.set_font(_font(pdf), "B", 11)
@@ -128,7 +128,7 @@ def pdf_entretien(historique: list[dict], offre_texte: str = "") -> bytes:
         pdf.set_font(_font(pdf), "", 10)
         _mc(pdf, 5, echange["question"])
         pdf.set_font(_font(pdf), "B", 10)
-        _mc(pdf, 6, "Reponse :")
+        _mc(pdf, 6, "Réponse :")
         pdf.set_font(_font(pdf), "", 10)
         _mc(pdf, 5, echange["reponse"])
         if fb:
@@ -138,7 +138,7 @@ def pdf_entretien(historique: list[dict], offre_texte: str = "") -> bytes:
             _mc(pdf, 5, fb.get("feedback", ""))
             axes = fb.get("axes_amelioration") or []
             if axes:
-                _mc(pdf, 5, "Axes d'amelioration :")
+                _mc(pdf, 5, "Axes d'amélioration :")
                 _liste(pdf, axes)
         pdf.ln(3)
 

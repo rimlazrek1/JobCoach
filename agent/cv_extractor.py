@@ -21,32 +21,48 @@ def _extraire_texte_pdf_vision(pdf_bytes: bytes) -> str:
     return response.text.strip()
 
 
-def extraire_texte_cv(fichier) -> str:
-    """Extrait le texte d'un CV. Accepte un chemin de fichier, un UploadedFile
-    Streamlit (.pdf ou .txt)."""
+def _lire_source(fichier) -> bytes:
+    """Retourne les bytes du fichier (chemin, bytes, UploadedFile sync/async)."""
+    import asyncio
+    import inspect
+
+    if isinstance(fichier, bytes):
+        return fichier
+    if isinstance(fichier, str):
+        with open(fichier, "rb") as f:
+            return f.read()
+    data = fichier.read()
+    if inspect.isawaitable(data):
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        if loop and loop.is_running():
+            # ne devrait pas arriver : l'appelant async doit await read()
+            raise RuntimeError(
+                "UploadFile async detecte : utilise await fichier.read()"
+            )
+        data = asyncio.run(data)
+    return data
+
+
+def extraire_texte_cv(fichier, nom_fichier: str | None = None) -> str:
+    """Extrait le texte d'un CV. Accepte un chemin, des bytes, ou un fichier
+    upload (.pdf ou .txt)."""
     nom = (
-        getattr(fichier, "name", None)
+        nom_fichier
+        or getattr(fichier, "name", None)
         or getattr(fichier, "filename", None)
         or str(fichier)
     )
 
-    if nom.lower().endswith(".txt"):
-        data = fichier if isinstance(fichier, (bytes, str)) else fichier.read()
-        if isinstance(data, bytes):
-            return data.decode("utf-8", errors="replace").strip()
-        with open(fichier, "r", encoding="utf-8", errors="replace") as f:
-            return f.read().strip()
+    raw = _lire_source(fichier)
 
-    pdf_bytes = None
+    if nom.lower().endswith(".txt"):
+        return raw.decode("utf-8", errors="replace").strip()
+
     try:
-        if hasattr(fichier, "read"):
-            pdf_bytes = fichier.read()
-            source = io.BytesIO(pdf_bytes)
-        else:
-            with open(fichier, "rb") as f:
-                pdf_bytes = f.read()
-            source = io.BytesIO(pdf_bytes)
-        reader = PdfReader(source)
+        reader = PdfReader(io.BytesIO(raw))
         texte = [(page.extract_text() or "") for page in reader.pages]
         contenu = "\n".join(texte).strip()
     except Exception as exc:
@@ -57,7 +73,7 @@ def extraire_texte_cv(fichier) -> str:
 
     # PDF scanne (image) : on delegue la lecture a Gemini
     try:
-        contenu = _extraire_texte_pdf_vision(pdf_bytes)
+        contenu = _extraire_texte_pdf_vision(raw)
     except Exception as exc:
         raise RuntimeError(
             f"PDF scanne detecte, mais la lecture automatique a echoue: {exc}"

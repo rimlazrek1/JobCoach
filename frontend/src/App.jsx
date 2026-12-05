@@ -21,7 +21,8 @@ function badgeNote(note, max = 5) {
 }
 
 function liste(items) {
-  if (!items || items.length === 0) return <em className="muted">Aucun.</em>;
+  if (!items || items.length === 0)
+    return <em className="muted inline-empty">Aucun.</em>;
   return (
     <ul className="plain">
       {items.map((x, i) => (
@@ -147,7 +148,6 @@ export default function App() {
       </div>
 
       {erreur && <div className="alert alert-error">{erreur}</div>}
-      {chargement && <div className="alert alert-info">{chargement}</div>}
 
       {page === "saisie" && (
         <>
@@ -179,8 +179,12 @@ export default function App() {
               onChange={(e) => setOffre(e.target.value)}
             />
             <div className="btn-row">
-              <button className="btn btn-primary" onClick={lancerAnalyse}>
-                Analyser
+              <button
+                className="btn btn-primary"
+                onClick={lancerAnalyse}
+                disabled={!!chargement}
+              >
+                {chargement === "Analyse en cours..." ? "Analyse en cours…" : "Analyser"}
               </button>
             </div>
           </div>
@@ -211,9 +215,6 @@ export default function App() {
               style={{ width: `${analyse.note_matching}%` }}
             />
           </div>
-          {analyse.justification && (
-            <p className="muted">Justification : {analyse.justification}</p>
-          )}
           <div className="columns">
             <div>
               <strong>Points forts</strong>
@@ -243,8 +244,12 @@ export default function App() {
             >
               Exporter l'analyse (PDF)
             </button>
-            <button className="btn btn-primary" onClick={demarrerEntretien}>
-              Démarrer la simulation d'entretien
+            <button
+              className="btn btn-primary"
+              onClick={demarrerEntretien}
+              disabled={!!chargement}
+            >
+              {chargement ? "Préparation de l'entretien…" : "Démarrer la simulation d'entretien"}
             </button>
             <button className="btn" onClick={() => setPage("saisie")}>
               ← Modifier le CV / l'offre
@@ -296,11 +301,6 @@ export default function App() {
               <strong>Note de correspondance :</strong>{" "}
               {analyse?.note_matching}/100
             </p>
-            {analyse?.justification && (
-              <p className="muted">
-                Justification : {analyse.justification}
-              </p>
-            )}
             <strong>Points forts</strong>
             {liste(analyse?.forces)}
             <strong>Compétences manquantes</strong>
@@ -356,7 +356,7 @@ export default function App() {
                   onClick={envoyerReponse}
                   disabled={!reponse.trim() || !!chargement}
                 >
-                  Envoyer
+                  {chargement ? "Évaluation…" : "Envoyer"}
                 </button>
               </div>
             </>
