@@ -68,6 +68,7 @@ def _erreur(exc: Exception) -> HTTPException:
     return HTTPException(status_code=500, detail=str(exc))
 
 
+# Vérifie l'état de l'API
 @app.get("/api/health")
 def health():
     from agent.config import GOOGLE_API_KEY
@@ -78,6 +79,7 @@ def health():
     }
 
 
+# Analyse un CV et une offre d'emploi
 @app.post("/api/analyze")
 def analyze(req: AnalyseRequest):
     try:
@@ -86,7 +88,8 @@ def analyze(req: AnalyseRequest):
         raise _erreur(exc)
 
 
-@app.post("/api/analyze-file")
+# Analyse un fichier CV et une offre d'emploi
+@app.post("/api/analyze-file") 
 async def analyze_file(
     fichier: UploadFile = File(...), offre: str = Form(...)
 ):
@@ -100,6 +103,7 @@ async def analyze_file(
     return {"cv_texte": cv_texte, "analyse": analyse}
 
 
+# Démarre une simulation d'entretien
 @app.post("/api/interview/start")
 def interview_start(req: DebutRequest):
     try:
@@ -108,6 +112,7 @@ def interview_start(req: DebutRequest):
         raise _erreur(exc)
 
 
+# Continue une simulation d'entretien
 @app.post("/api/interview/next")
 def interview_next(req: EntretienRequest):
     try:
@@ -118,6 +123,7 @@ def interview_next(req: EntretienRequest):
         raise _erreur(exc)
 
 
+# Évalue une réponse à une question d'entretien
 @app.post("/api/evaluate")
 def evaluate(req: EvaluationRequest):
     try:
@@ -128,6 +134,8 @@ def evaluate(req: EvaluationRequest):
         raise _erreur(exc)
 
 
+
+# Exporte une analyse en PDF
 @app.post("/api/export/analyse")
 def export_analyse(req: ExportAnalyseRequest):
     try:
@@ -140,6 +148,8 @@ def export_analyse(req: ExportAnalyseRequest):
         raise _erreur(exc)
 
 
+
+# Exporte un entretien en PDF
 @app.post("/api/export/entretien")
 def export_entretien(req: ExportEntretienRequest):
     try:
