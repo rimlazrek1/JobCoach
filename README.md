@@ -9,7 +9,7 @@ Voir `DEPLOYMENT.md` pour le deploiement.
 **Version locale :** `cd frontend && npm run dev` (React, proxy `/api`) +
 `.venv\Scripts\python run.py` (backend).
 
-**Version en ligne :** déployée sur Railway — une seule URL (frontend + API), voir `DEPLOYMENT.md`.
+**Version en ligne :** https://web-production-f0f662f0.up.railway.app/ (frontend + API sur la même URL).
 
 ## Fonctionnalites
 - Analyse croisee CV (PDF ou TXT, y compris PDF scannes via Gemini) vs offre d'emploi (texte) : points forts, competences manquantes, note de matching /100 avec justification, et suggestions concretes d'optimisation du CV.

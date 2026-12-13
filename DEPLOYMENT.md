@@ -15,7 +15,7 @@
    GOOGLE_API_KEY = <ta clé Gemini>
    GEMINI_MODEL = gemini-2.5-flash   (optionnel)
    ```
-4. Deploy → URL `https://<service>.up.railway.app` (frontend + API sur la même URL).
+4. Deploy → URL `https://web-production-f0f662f0.up.railway.app/` (frontend + API sur la même URL).
 
 > Le free plan dort après quelques minutes d'inactivité ; le premier appel peut être lent (cold start).
 
