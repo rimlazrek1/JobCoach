@@ -4,6 +4,16 @@ from .utils import formater_historique, parse_json
 
 
 def premiere_question(cv_texte: str, offre_texte: str) -> str:
+    """
+    Génère la première question d'entretien basée sur le CV et l'offre d'emploi.
+    
+    Args:
+        cv_texte: Le texte du CV du candidat
+        offre_texte: Le texte de l'offre d'emploi
+        
+    Returns:
+        La première question d'entretien générée
+    """
     prompt = FIRST_QUESTION_PROMPT.format(cv=cv_texte, offre=offre_texte)
     return generer(prompt, system_instruction=INTERVIEWER_SYSTEM)
 
