@@ -134,7 +134,6 @@ def evaluate(req: EvaluationRequest):
         raise _erreur(exc)
 
 
-
 # Exporte une analyse en PDF
 @app.post("/api/export/analyse")
 def export_analyse(req: ExportAnalyseRequest):
@@ -146,7 +145,6 @@ def export_analyse(req: ExportAnalyseRequest):
         )
     except Exception as exc:
         raise _erreur(exc)
-
 
 
 # Exporte un entretien en PDF
